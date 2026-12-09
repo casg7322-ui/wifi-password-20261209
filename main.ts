@@ -1,22 +1,32 @@
-// Wi-Fi Password Punchline Sprint — entry program.
-// Writes the one-line joke to $MAKEFUN_OUTPUT_DIR/entry.txt only.
-// The joke: the password itself is the household rule "NoPhonesAtDinner",
-// but every guest must type it on their phone at the table to log in, so
-// the password breaks its own rule nightly and the rule now only starts
-// after dessert. The punchline turns on the login act itself.
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// A Fridge in Ohio — v2 entry for the Wi-Fi Password Punchline Sprint bounty.
+//
+// Joke mechanic: the narrator accidentally sends the household Wi-Fi password
+// to the wrong group chat. The consequence is irreversible — the password is
+// out there for good, so hundreds of strangers' devices are now connected to
+// the home network, absurdly down to a fridge in Ohio. The punchline turns on
+// the password escaping rather than on the password itself.
 
-// The line is assembled from its two beats — the rule as the password,
-// then the login act that breaks it — so the setup/punchline split the
-// joke turns on stays visible in the source. The joined text is the
-// exact entry line, unchanged.
-const SETUP = "Our Wi-Fi password is 'NoPhonesAtDinner'";
-const PUNCHLINE =
-  'guests type it on their phones at the table, so the rule now starts after dessert.';
-const ENTRY = `${SETUP} — ${PUNCHLINE}`;
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'entry.txt'), ENTRY, 'utf8');
-console.log(`wrote entry.txt (${[...ENTRY].length} chars)`);
+const entryText =
+  "I sent our Wi-Fi password to the wrong group chat. We now have 214 devices connected, including a fridge in Ohio.";
+
+// Guards: the entry must be a single line of 1–140 Unicode code points.
+const codePointCount = [...entryText].length;
+if (codePointCount < 1 || codePointCount > 140) {
+  throw new Error(
+    `entry text must be 1-140 code points, got ${codePointCount}`,
+  );
+}
+if (entryText.includes("\n") || entryText.includes("\r")) {
+  throw new Error("entry text must be a single line (no \\n or \\r)");
+}
+if (entryText.trim().length === 0) {
+  throw new Error("entry text must not be whitespace-only");
+}
+
+// Write only into the grader-provided output directory (fallback /output).
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "entry.txt"), entryText, "utf8");
